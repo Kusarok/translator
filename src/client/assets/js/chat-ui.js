@@ -2,6 +2,7 @@ import { chatEl } from "./chat-dom.js";
 import { chatState } from "./chat-state.js";
 import { t, translations, getLang } from "./i18n.js";
 import { hasUsableKey } from "./byok.js";
+import { splitByDirection } from "./text-direction.js";
 
 const escapeHtml = (text) => {
   const div = document.createElement("div");
@@ -9,16 +10,28 @@ const escapeHtml = (text) => {
   return div.innerHTML;
 };
 
+const renderText = (text) => {
+  const lines = splitByDirection(text)
+    .map(({ text: line, dir }, index, all) => {
+      const dirAttribute = dir ? ` dir="${dir}"` : "";
+      // <br> keeps blank lines visible; a trailing newline must not add one.
+      const blank = index < all.length - 1 ? "<br>" : "";
+      return `<span class="msg-line"${dirAttribute}>${escapeHtml(line) || blank}</span>`;
+    })
+    .join("");
+  return `<p class="msg-text">${lines}</p>`;
+};
+
 const renderContent = (content) => {
   if (typeof content === "string") {
-    return `<p class="msg-text">${escapeHtml(content).replace(/\n/g, "<br>")}</p>`;
+    return renderText(content);
   }
 
   if (Array.isArray(content)) {
     let html = "";
     for (const part of content) {
       if (part.type === "text" && part.text) {
-        html += `<p class="msg-text">${escapeHtml(part.text).replace(/\n/g, "<br>")}</p>`;
+        html += renderText(part.text);
       } else if (part.type === "image_url" && part.image_url?.url) {
         html += `<img class="msg-image" src="${part.image_url.url}" alt="image">`;
       }

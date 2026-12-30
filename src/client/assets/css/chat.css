@@ -310,6 +310,12 @@
   white-space: pre-wrap;
 }
 
+/* One block per line, so each line resolves its own dir and aligns to it */
+.msg-line {
+  display: block;
+  text-align: start;
+}
+
 .msg-meta,
 .msg-time {
   display: inline;
